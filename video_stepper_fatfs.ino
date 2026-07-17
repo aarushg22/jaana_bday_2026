@@ -64,9 +64,15 @@ const char* VIDEO_PATH        = "/video.mjpeg";
 const unsigned long FRAME_INTERVAL_MS = 50;
 
 // -------------------- Display setup --------------------
+// Arduino_DataBus *bus = new Arduino_ESP32SPI(
+//   TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, GFX_NOT_DEFINED
+// );
+
 Arduino_DataBus *bus = new Arduino_ESP32SPI(
-  TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, GFX_NOT_DEFINED
+  TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, GFX_NOT_DEFINED,
+  HSPI /* SPI host */, false /* shared_interface */
 );
+
 // Try false first; if colors are inverted, change to true
 Arduino_GFX *gfx = new Arduino_ST7789(
   bus, TFT_RST, 0 /* rotation */, false /* IPS - try true if display is blank */,
@@ -224,11 +230,11 @@ void videoTask(void *pvParameters) {
       vTaskDelay(20 / portTICK_PERIOD_MS);
       continue;
     }
-    if (millis() - lastFrameTime < FRAME_INTERVAL_MS) {
-      vTaskDelay(1 / portTICK_PERIOD_MS);
-      continue;
-    }
-    lastFrameTime = millis();
+    // if (millis() - lastFrameTime < FRAME_INTERVAL_MS) {
+    //   vTaskDelay(1 / portTICK_PERIOD_MS);
+    //   continue;
+    // }
+    // lastFrameTime = millis();
 
     uint8_t *buf;
     size_t   len;
@@ -335,7 +341,7 @@ void setup() {
 
   // Display
   Serial.println("Initializing display...");
-  if (!gfx->begin()) {
+  if (!gfx->begin(80000000)) {
     Serial.println("gfx->begin() failed!");
   } else {
     Serial.println("Display OK");
