@@ -25,6 +25,13 @@
 // When disabled, DISPLAY_TEST must be 1 (otherwise there's nothing to display).
 #define ENABLE_STORAGE 1
 
+// Stepper motor speed configuration (steps per second)
+// 28BYJ-48 in half-step mode: 4076 steps = 1 full revolution
+// Reliable range: 100 - 1000. Above 1200 will skip steps.
+// Negative DEFAULT_SPEED reverses direction.
+#define STEPPER_DEFAULT_SPEED 1000.0
+#define STEPPER_MAX_SPEED     1000.0
+
 #include <Arduino.h>
 #if ENABLE_STORAGE
 // FS.h must be included first so File/FS types are in scope for
@@ -90,7 +97,7 @@ File        uploadFile;
 AccelStepper stepper(AccelStepper::HALF4WIRE,
                      STEP_IN1, STEP_IN3, STEP_IN2, STEP_IN4);
 
-volatile float g_stepperSpeed = 300.0;
+volatile float g_stepperSpeed = STEPPER_DEFAULT_SPEED;
 volatile bool  g_isPlaying    = true;
 volatile bool  g_reloadVideo  = false;
 volatile bool  g_hasVideo     = false;
@@ -142,7 +149,7 @@ bool readNextFrame(uint8_t **outBuf, size_t *outLen) {
 
 // -------------------- Stepper task (Core 0) --------------------
 void stepperTask(void *pvParameters) {
-  stepper.setMaxSpeed(1000.0);
+  stepper.setMaxSpeed(STEPPER_MAX_SPEED);
   stepper.setAcceleration(500.0);
   stepper.setSpeed(g_stepperSpeed);
 
